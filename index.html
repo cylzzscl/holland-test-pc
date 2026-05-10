@@ -1,0 +1,1965 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HOLLAND·LAB — 霍兰德职业兴趣测试</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+/* ═══════════════════════════════════════════════════════════════
+   Holland Lab — RIASEC 测试样式
+═══════════════════════════════════════════════════════════════ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07070d;
+  --panel: #0e0e18;
+  --line: rgba(255,255,255,0.08);
+  --fg: #f4f4ff;
+  --mute: rgba(244,244,255,0.55);
+  --grid: rgba(255,255,255,0.04);
+  --primary: #00f0d0;
+  --secondary: #9a7bff;
+  --glow: 0 0 30px rgba(0,240,208,.35);
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+.mono { font-family: var(--font-mono); font-feature-settings: "tnum" 1; }
+
+.app {
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background .4s ease, color .4s ease;
+}
+
+.theme-paper {
+  --font-sans: "Inter", "PingFang SC", system-ui, sans-serif;
+}
+
+/* ── 背景网格 + 噪点 ── */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 56px 56px, 56px 56px;
+  mask-image: radial-gradient(circle at 50% 40%, #000 35%, transparent 85%);
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 35%, transparent 85%);
+}
+.app::before {
+  content: "";
+  position: fixed; inset: -20vmax;
+  background:
+    radial-gradient(40vmax 40vmax at 15% 15%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 60%),
+    radial-gradient(40vmax 40vmax at 85% 85%, color-mix(in oklab, var(--secondary) 14%, transparent), transparent 60%);
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+.theme-paper::before { opacity: 0.45; }
+
+/* ── 顶栏 ── */
+.topbar {
+  position: relative; z-index: 5;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer;
+}
+.logo-mark { color: var(--primary); display: flex; align-items: center; }
+.brand-name {
+  font-family: var(--font-mono);
+  font-weight: 700; letter-spacing: 0.04em; font-size: 14px;
+}
+.brand-name span { color: var(--primary); margin: 0 4px; }
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px; color: var(--mute);
+  letter-spacing: 0.05em; margin-top: 2px;
+}
+.topbar-meta {
+  display: flex; align-items: center; gap: 8px;
+}
+.meta-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  background: rgba(255,255,255,0.02);
+}
+.meta-chip .meta-k { color: var(--mute); }
+.meta-chip .meta-v { color: var(--fg); font-weight: 600; }
+.meta-chip .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--primary); box-shadow: 0 0 8px var(--primary);
+}
+.meta-chip.pulse .dot { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ── 通用 ── */
+.stage {
+  position: relative; z-index: 2;
+  padding: 48px 32px 80px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: 0.12em;
+  color: var(--mute);
+  margin-bottom: 28px;
+}
+.kicker-line {
+  width: 36px; height: 1px; background: var(--primary);
+  box-shadow: 0 0 8px var(--primary);
+}
+
+.btn {
+  appearance: none; border: 0; cursor: pointer;
+  font-family: inherit;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  font-size: 14px; font-weight: 600;
+  transition: transform .15s ease, box-shadow .25s ease, background .2s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--primary);
+  color: #07070d;
+  box-shadow: var(--glow);
+}
+.btn-primary:hover { box-shadow: 0 0 40px var(--primary); }
+.btn-ghost {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--line);
+}
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+.btn-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-arrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  transition: transform .2s ease;
+}
+.btn-primary:hover .btn-arrow { transform: translate(2px, -2px); }
+
+/* ═══════ 欢迎页 ═══════ */
+.welcome { padding-top: 16px; }
+.welcome-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 64px;
+  align-items: center;
+  margin-bottom: 80px;
+}
+.hero {
+  font-size: clamp(44px, 6vw, 84px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin-bottom: 28px;
+}
+.hero-line { display: block; }
+.hero-accent {
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.hero-mute { color: var(--mute); }
+.lede {
+  font-size: 17px; line-height: 1.65;
+  color: var(--mute);
+  max-width: 520px;
+  margin-bottom: 36px;
+}
+.hero-cta {
+  display: flex; align-items: center; gap: 20px;
+  margin-bottom: 56px;
+  flex-wrap: wrap;
+}
+.cta-meta {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--mute);
+}
+.dot-pulse {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--primary); box-shadow: 0 0 8px var(--primary);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.hero-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+/* 欢迎页设置卡 */
+.setup-card {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.02);
+  margin-bottom: 40px;
+  max-width: 560px;
+}
+.theme-paper .setup-card { background: var(--panel); box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 8px 24px rgba(0,0,0,.04); }
+.setup-row { display: flex; align-items: center; gap: 16px; }
+.setup-lbl {
+  width: 48px; flex-shrink: 0;
+  font-size: 11px; color: var(--mute);
+  letter-spacing: 0.1em;
+}
+.seg { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.seg-btn {
+  appearance: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  transition: all .15s;
+}
+.seg-btn:hover { border-color: var(--primary); }
+.seg-btn.on {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  box-shadow: 0 0 16px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+.seg-num { font-size: 16px; font-weight: 700; color: var(--primary); }
+.seg-sub { font-size: 11px; color: var(--mute); }
+.seg-btn.on .seg-sub { color: var(--fg); }
+.theme-swatch {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  display: inline-block;
+}
+.accent-dot {
+  appearance: none; border: 0; cursor: pointer;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--ac);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform .15s, box-shadow .2s;
+  padding: 0;
+}
+.accent-dot:hover { transform: scale(1.1); }
+.accent-dot.on {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ac), 0 0 18px var(--ac);
+  transform: scale(1.05);
+}
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 36px; font-weight: 700;
+  color: var(--primary);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-lbl {
+  font-size: 12px; color: var(--mute);
+  line-height: 1.5;
+}
+
+/* ── 类型环 ── */
+.welcome-right {
+  position: relative;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.type-ring {
+  aspect-ratio: 1; max-width: 480px;
+  margin: 0 auto;
+}
+.ring-node {
+  animation: nodeFloat 4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.3s);
+  transform-origin: center;
+}
+@keyframes nodeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.ring-caption {
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+.rc-title {
+  font-size: 11px; letter-spacing: 0.16em;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.ring-caption p {
+  font-size: 13px; color: var(--mute); line-height: 1.6;
+}
+
+/* ── 类型一览 ── */
+.type-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 60px;
+}
+.type-mini {
+  position: relative;
+  padding: 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 8%, transparent), transparent);
+  transition: transform .25s, border-color .25s, box-shadow .3s;
+}
+.type-mini:hover {
+  transform: translateY(-3px);
+  border-color: var(--c);
+  box-shadow: 0 8px 30px color-mix(in oklab, var(--c) 25%, transparent);
+}
+.type-mini-code {
+  font-size: 28px; font-weight: 700;
+  color: var(--c);
+  line-height: 1;
+}
+.type-mini-name {
+  font-size: 15px; font-weight: 600;
+  margin-top: 10px;
+}
+.type-mini-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px; color: var(--mute);
+  margin-top: 4px;
+}
+
+.welcome-foot {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--mute);
+  letter-spacing: 0.06em;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* ═══════ 答题页 ═══════ */
+.quiz {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 56px;
+  min-height: calc(100vh - 220px);
+  align-items: start;
+}
+.quiz-rail {
+  position: sticky; top: 100px;
+  display: flex; flex-direction: column; gap: 24px;
+  padding-top: 12px;
+}
+.rail-num {
+  display: flex; align-items: baseline; gap: 4px;
+}
+.rail-num .big {
+  font-size: 64px; font-weight: 700;
+  color: var(--fg);
+  line-height: 1;
+}
+.rail-num .slash { font-size: 28px; color: var(--mute); }
+.rail-num .tot { font-size: 28px; color: var(--mute); }
+
+.rail-dots {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.dot-btn {
+  appearance: none; border: 0; cursor: pointer;
+  height: 8px; border-radius: 4px;
+  background: var(--line);
+  transition: all .2s;
+  padding: 0;
+}
+.dot-btn.done { background: color-mix(in oklab, var(--c) 70%, transparent); }
+.dot-btn.active {
+  background: var(--c);
+  box-shadow: 0 0 12px var(--c);
+  height: 14px; margin-top: -3px;
+}
+.dot-btn:hover { transform: scaleY(1.4); }
+
+/* 答题主区 */
+.quiz-main {
+  max-width: 720px;
+}
+.quiz-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 32px;
+}
+.qcode {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in oklab, var(--c) 50%, transparent);
+  border-radius: 6px;
+  font-size: 11px;
+  background: color-mix(in oklab, var(--c) 8%, transparent);
+}
+.qcode-letter {
+  color: var(--c);
+  font-weight: 700; font-size: 13px;
+}
+.qcode-name { color: var(--c); letter-spacing: 0.08em; }
+.qcode-sep { color: var(--mute); }
+.qcode-num { color: var(--mute); }
+.qhint {
+  font-size: 11px; color: var(--mute);
+  letter-spacing: 0.04em;
+}
+
+/* 题卡 */
+.q-card-wrap {
+  margin-bottom: 40px;
+  animation: qIn .45s cubic-bezier(.2,.8,.2,1);
+}
+.dir-prev { animation-name: qInBack; }
+@keyframes qIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes qInBack {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.q-card {
+  position: relative;
+  padding: 56px 48px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.005));
+  overflow: hidden;
+  min-height: 200px;
+  display: flex; align-items: center;
+}
+.theme-paper .q-card {
+  background: var(--panel);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 24px 60px rgba(0,0,0,.06);
+}
+.q-card::before {
+  content: ""; position: absolute;
+  top: 0; left: 0; height: 2px;
+  width: 60%;
+  background: linear-gradient(90deg, var(--primary), transparent);
+  box-shadow: var(--glow);
+}
+.q-watermark {
+  position: absolute;
+  right: -10px; bottom: -40px;
+  font-size: 240px; font-weight: 800;
+  opacity: 0.08;
+  line-height: 1;
+  pointer-events: none;
+}
+.q-text {
+  position: relative; z-index: 2;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  max-width: 580px;
+}
+
+/* Likert */
+.likert {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 36px;
+}
+.lk {
+  appearance: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+  padding: 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.02);
+  text-align: left;
+  font-family: inherit;
+  color: var(--fg);
+  transition: all .2s ease;
+}
+.theme-paper .lk { background: rgba(0,0,0,0.02); }
+.lk:hover {
+  border-color: var(--c);
+  transform: translateY(-2px);
+  background: color-mix(in oklab, var(--c) 6%, transparent);
+}
+.lk-on {
+  border-color: var(--c);
+  background: color-mix(in oklab, var(--c) 14%, transparent);
+  box-shadow: 0 0 24px color-mix(in oklab, var(--c) 30%, transparent);
+}
+.lk-num {
+  font-size: 22px; font-weight: 700;
+  color: var(--c);
+  line-height: 1;
+}
+.lk-bar {
+  display: block;
+  height: 3px; border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.lk-fill {
+  display: block; height: 100%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.lk-lbl {
+  font-size: 12px; color: var(--mute);
+}
+.lk-on .lk-lbl { color: var(--fg); }
+
+.quiz-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.kbd-hint {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--mute);
+}
+.kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font-size: 11px;
+  background: rgba(255,255,255,0.03);
+}
+
+/* ═══════ 结果页 ═══════ */
+.result { padding-top: 8px; }
+.result-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-bottom: 48px;
+}
+.result-code {
+  margin-bottom: 16px;
+}
+.rc-label {
+  display: block;
+  font-size: 12px; color: var(--mute);
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+.rc-letters {
+  display: inline-flex; align-items: baseline; gap: 0;
+}
+.rc-letter {
+  font-family: var(--font-mono);
+  font-size: clamp(80px, 12vw, 160px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-shadow: 0 0 40px currentColor;
+  animation: letterIn .6s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.rc-letter:nth-child(1) { animation-delay: .1s; }
+.rc-letter:nth-child(2) { animation-delay: .25s; }
+.rc-letter:nth-child(3) { animation-delay: .4s; }
+@keyframes letterIn {
+  from { opacity: 0; transform: translateY(40px) scale(.8); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.result-tagline {
+  font-size: 18px; color: var(--mute);
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+.result-desc {
+  font-size: 15px; line-height: 1.7;
+  color: var(--mute);
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+.result-desc b { color: var(--fg); font-weight: 700; }
+.result-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* 雷达图容器 */
+.rh-right {
+  display: flex; align-items: center; justify-content: center;
+}
+.radar { width: 100%; max-width: 480px; aspect-ratio: 1; }
+.radar-poly {
+  animation: polyIn 1s cubic-bezier(.2,.8,.2,1);
+  transform-origin: 200px 200px;
+}
+@keyframes polyIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.radar-pt {
+  animation: ptIn .5s cubic-bezier(.2,.8,.2,1) backwards;
+  animation-delay: calc(.6s + var(--i) * .08s);
+}
+@keyframes ptIn {
+  from { opacity: 0; transform: scale(0); transform-box: fill-box; transform-origin: center; }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 卡片通用 */
+.card-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.card-title {
+  font-size: 20px; font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* 导出态：给整个 result 加内边距，隐藏按钮 */
+.result.exporting {
+  padding: 56px 56px 40px !important;
+  background: var(--bg);
+  border-radius: 16px;
+}
+.result.exporting .result-actions { display: none !important; }
+.card-sub {
+  font-size: 11px; color: var(--mute);
+  letter-spacing: 0.12em;
+}
+
+/* 代码组合推荐岗位 */
+.combo-card {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255,255,255,0.02);
+  margin-bottom: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.theme-paper .combo-card { background: var(--panel); box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 12px 40px rgba(0,0,0,.06); }
+.combo-card::before {
+  content: ""; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  box-shadow: 0 0 16px var(--primary);
+}
+.combo-code-inline {
+  display: inline-flex; gap: 2px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 12px currentColor;
+}
+.combo-intro {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--mute);
+  margin-bottom: 24px;
+  max-width: 640px;
+}
+.combo-intro b { color: var(--fg); font-weight: 700; }
+
+.combo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.combo-item {
+  position: relative;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.02);
+  transition: transform .2s, border-color .25s, box-shadow .3s;
+  animation: comboIn .5s cubic-bezier(.2,.8,.2,1) backwards;
+  animation-delay: var(--delay);
+  display: flex; flex-direction: column;
+  min-height: 168px;
+}
+.theme-paper .combo-item { background: rgba(0,0,0,0.015); }
+@keyframes comboIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.combo-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+.ci-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.ci-num {
+  font-size: 11px; color: var(--mute);
+  letter-spacing: 0.1em;
+}
+.ci-pair {
+  display: inline-flex; gap: 1px;
+  font-size: 13px; font-weight: 700;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255,255,255,0.02);
+}
+.ci-name {
+  font-size: 16px; font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.ci-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mute);
+  flex: 1;
+  margin-bottom: 10px;
+}
+.ci-tags {
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.ci-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--mute);
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+@media (max-width: 1100px) {
+  .combo-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .combo-grid { grid-template-columns: 1fr; }
+}
+
+/* 横向条形 */
+.bars-card {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255,255,255,0.02);
+  margin-bottom: 32px;
+}
+.theme-paper .bars-card { background: var(--panel); box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 12px 40px rgba(0,0,0,.06); }
+.bars { display: flex; flex-direction: column; gap: 12px; }
+.bar-row {
+  display: grid;
+  grid-template-columns: 36px 28px 140px 1fr 48px;
+  align-items: center;
+  gap: 16px;
+}
+.bar-rank { font-size: 12px; color: var(--mute); }
+.bar-code { font-size: 22px; font-weight: 700; }
+.bar-name-cn { font-size: 14px; font-weight: 600; }
+.bar-name-en { font-size: 11px; color: var(--mute); }
+.bar-track {
+  height: 10px; border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  animation: barFill 1s cubic-bezier(.2,.8,.2,1) backwards;
+  animation-delay: var(--delay);
+  transform-origin: left;
+}
+@keyframes barFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.bar-val {
+  text-align: right;
+  font-size: 18px; font-weight: 700;
+  color: var(--fg);
+}
+
+/* 类型卡片 */
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.type-card {
+  position: relative;
+  padding: 28px 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 10%, transparent), rgba(255,255,255,0.01));
+  overflow: hidden;
+}
+.type-card::before {
+  content: ""; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: var(--c);
+  box-shadow: 0 0 16px var(--c);
+}
+.tc-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.tc-rank {
+  font-size: 10px; color: var(--mute);
+  letter-spacing: 0.14em;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.tc-code {
+  font-size: 36px; font-weight: 800;
+  color: var(--c);
+  line-height: 1;
+}
+.tc-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.tc-tagline {
+  font-size: 11px; color: var(--mute);
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+}
+.tc-desc {
+  font-size: 13px; line-height: 1.6;
+  color: var(--mute);
+  margin-bottom: 18px;
+  min-height: 84px;
+}
+.tc-traits {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.trait {
+  font-size: 11px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in oklab, var(--c) 30%, var(--line));
+  border-radius: 999px;
+  color: var(--c);
+  background: color-mix(in oklab, var(--c) 6%, transparent);
+}
+.tc-careers-h {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--mute);
+  margin-bottom: 8px;
+}
+.tc-careers ul {
+  list-style: none;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.tc-careers li {
+  position: relative;
+  font-size: 13px;
+  padding-left: 12px;
+}
+.tc-careers li::before {
+  content: ""; position: absolute;
+  left: 0; top: 9px;
+  width: 4px; height: 4px;
+  background: var(--c);
+  border-radius: 1px;
+}
+
+/* 建议 */
+.advice-card {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255,255,255,0.02);
+}
+.theme-paper .advice-card { background: var(--panel); box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 12px 40px rgba(0,0,0,.06); }
+.advice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.advice-item {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.01);
+}
+.ai-num {
+  font-size: 28px; color: var(--primary);
+  font-weight: 700; line-height: 1;
+  margin-bottom: 14px;
+}
+.ai-title {
+  font-size: 16px; font-weight: 700;
+  margin-bottom: 10px;
+}
+.ai-desc {
+  font-size: 13px; line-height: 1.6;
+  color: var(--mute);
+}
+.ai-desc b { color: var(--fg); }
+
+/* ═══════ 响应式 ═══════ */
+@media (max-width: 1100px) {
+  .welcome-grid, .result-hero { grid-template-columns: 1fr; gap: 40px; }
+  .quiz { grid-template-columns: 1fr; gap: 32px; }
+  .quiz-rail { position: static; }
+  .type-list { grid-template-columns: repeat(3, 1fr); }
+  .cards-row, .advice-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .stage { padding: 32px 20px 60px; }
+  .topbar { padding: 14px 20px; }
+  .type-list { grid-template-columns: repeat(2, 1fr); }
+  .likert { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .lk { padding: 12px 6px; }
+  .lk-lbl { display: none; }
+  .bar-row { grid-template-columns: 24px 24px 1fr 36px; }
+  .bar-track { display: none; }
+  .welcome-foot { flex-direction: column; gap: 6px; align-items: flex-start; }
+}
+
+/* ── 主题：paper 适配 ── */
+.theme-paper .meta-chip { background: rgba(0,0,0,0.02); }
+.theme-paper .kbd { background: rgba(0,0,0,0.03); }
+.theme-paper .lk-on { background: color-mix(in oklab, var(--c) 18%, white); }
+
+/* 打印样式 */
+@media print {
+  .topbar, .result-actions, .quiz-foot { display: none !important; }
+  body, .app { background: white; color: black; }
+  .bg-grid, .app::before { display: none; }
+}
+  </style>
+
+  <!-- html-to-image for screenshot export -->
+  <script src="https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js"></script>
+
+  <!-- React + Babel -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- ── 题库数据 ── -->
+  <script>
+// 霍兰德 RIASEC 职业兴趣测试题库
+// R=现实型 I=研究型 A=艺术型 S=社会型 E=企业型 C=常规型
+
+window.RIASEC_TYPES = {
+  R: {
+    code: "R", key: "realistic", name: "现实型", nameEn: "Realistic",
+    tagline: "做事的人 / The Doer",
+    desc: "偏爱明确、具体、需要动手操作的工作。喜欢工具、机械、户外，看到实物成果会有成就感。",
+    traits: ["务实", "动手能力", "稳健", "结果导向", "工程思维"],
+    careers: ["机械工程师", "土木工程师", "工业设计师", "无人机操作员", "产品硬件研发", "运动训练师"],
+    color: "var(--c-r)",
+  },
+  I: {
+    code: "I", key: "investigative", name: "研究型", nameEn: "Investigative",
+    tagline: "思考的人 / The Thinker",
+    desc: "偏爱抽象、分析、解决复杂问题。喜欢数据、模型、底层原理，享受推理与发现的过程。",
+    traits: ["逻辑", "好奇心", "严谨", "独立", "批判性思维"],
+    careers: ["AI 算法工程师", "数据科学家", "生物医学研究", "科研学者", "量化分析师", "用户研究"],
+    color: "var(--c-i)",
+  },
+  A: {
+    code: "A", key: "artistic", name: "艺术型", nameEn: "Artistic",
+    tagline: "造梦的人 / The Creator",
+    desc: "偏爱表达、创造、不受约束的工作。喜欢色彩、文字、影像、声音，重视审美与原创性。",
+    traits: ["想象力", "审美", "敏感", "原创", "情绪表达"],
+    careers: ["品牌设计师", "交互设计师", "导演 / 编剧", "插画师", "音乐人", "内容创作者"],
+    color: "var(--c-a)",
+  },
+  S: {
+    code: "S", key: "social", name: "社会型", nameEn: "Social",
+    tagline: "连接的人 / The Helper",
+    desc: "偏爱与人协作、帮助他人成长。共情能力强，享受沟通、教育、服务的过程。",
+    traits: ["共情", "沟通", "耐心", "利他", "合作"],
+    careers: ["教师 / 教练", "心理咨询师", "HR / 组织发展", "公共政策", "医护", "公益项目"],
+    color: "var(--c-s)",
+  },
+  E: {
+    code: "E", key: "enterprising", name: "企业型", nameEn: "Enterprising",
+    tagline: "出击的人 / The Persuader",
+    desc: "偏爱影响他人、推动事情发生。喜欢挑战、谈判、决策，对资源和机会敏感。",
+    traits: ["决断", "领导力", "冒险", "说服", "目标感"],
+    careers: ["创业者", "产品经理", "投资 / 投行", "市场 / 增长", "战略咨询", "销售总监"],
+    color: "var(--c-e)",
+  },
+  C: {
+    code: "C", key: "conventional", name: "常规型", nameEn: "Conventional",
+    tagline: "守序的人 / The Organizer",
+    desc: "偏爱清晰规则、流程、数据精度。条理性强，能让复杂的系统稳定运转。",
+    traits: ["条理", "细致", "可靠", "耐心", "结构化"],
+    careers: ["财务 / 审计", "数据分析师", "运营 / 项目管理", "法务", "供应链", "风控"],
+    color: "var(--c-c)",
+  },
+};
+
+// 霍兰德代码推荐岗位（按无序对组织）
+window.RIASEC_PAIR_CAREERS = {
+  RI: [
+    { name: "机器人工程师", desc: "搭建感知与控制系统，让硬件具备智能", tags: ["硬件", "算法"] },
+    { name: "嵌入式开发", desc: "在芯片层面写代码，让设备真正跑起来", tags: ["底层", "工程"] },
+    { name: "自动驾驶研发", desc: "结合机械、传感与 AI 的尖端方向", tags: ["前沿", "跨学科"] },
+    { name: "生物医学工程", desc: "把工程方法用在人体、医疗器械上", tags: ["医疗", "硬科技"] },
+    { name: "数据基础设施", desc: "搭建大规模数据存储与计算平台", tags: ["后端", "Infra"] },
+  ],
+  RA: [
+    { name: "工业设计师", desc: "兼顾美学、人机与制造工艺的造物者", tags: ["造型", "工艺"] },
+    { name: "建筑设计", desc: "把空间想象变成可施工的图纸", tags: ["空间", "结构"] },
+    { name: "新媒体艺术 / 装置", desc: "用机械、电子、灯光做沉浸式作品", tags: ["跨媒介"] },
+    { name: "游戏关卡 / 场景", desc: "用代码与美术构建可玩世界", tags: ["3D", "游戏"] },
+    { name: "服装 / 鞋类设计", desc: "材质、版型、工艺的综合表达", tags: ["材质"] },
+  ],
+  RS: [
+    { name: "运动 / 体能教练", desc: "用专业知识帮人变得更强健", tags: ["健康"] },
+    { name: "户外教育", desc: "带学生去野外做项目式学习", tags: ["教育"] },
+    { name: "理疗 / 康复师", desc: "用器械和手法帮助身体恢复", tags: ["医疗"] },
+    { name: "技术老师 / 工程教育", desc: "把工程方法教给下一代", tags: ["教育"] },
+  ],
+  RE: [
+    { name: "硬件创业者", desc: "从 0 到 1 把一个硬件产品做出来", tags: ["创业"] },
+    { name: "供应链 / 制造管理", desc: "让工厂高效、稳定、可扩张", tags: ["运营"] },
+    { name: "技术销售 / 解决方案", desc: "把复杂硬件方案讲给企业客户", tags: ["B2B"] },
+    { name: "运动品牌产品经理", desc: "把功能与潮流揉进一双鞋里", tags: ["消费"] },
+  ],
+  RC: [
+    { name: "QA / 质量工程师", desc: "用流程与数据守住产品下限", tags: ["稳定"] },
+    { name: "土木 / 结构工程师", desc: "可计算的安全感", tags: ["工程"] },
+    { name: "无人机 / 测绘", desc: "户外作业 + 数据建模", tags: ["GIS"] },
+    { name: "工艺 / 制程工程师", desc: "在工厂把良率一点点提上去", tags: ["制造"] },
+  ],
+  IA: [
+    { name: "AI 算法工程师", desc: "在大模型时代最炙手可热的岗位之一", tags: ["AI", "前沿"] },
+    { name: "用户研究员", desc: "用方法论拆解人为什么这样做", tags: ["UX"] },
+    { name: "信息架构师", desc: "为复杂系统设计清晰的认知地图", tags: ["架构"] },
+    { name: "学术研究 / 博士方向", desc: "在交叉学科里做原创性工作", tags: ["科研"] },
+    { name: "数据可视化", desc: "用图形把复杂数据讲明白", tags: ["DataViz"] },
+    { name: "独立游戏开发", desc: "一个人完成系统、玩法与美学", tags: ["游戏"] },
+  ],
+  IS: [
+    { name: "心理学 / 认知科学研究", desc: "用科学方法理解人本身", tags: ["科研"] },
+    { name: "医生 / 临床研究", desc: "诊断 + 治疗 + 不断学习", tags: ["医疗"] },
+    { name: "用户研究 / 体验研究", desc: "做有方法论的用户洞察", tags: ["UX"] },
+    { name: "教育产品 / EdTech", desc: "用科技改变学习方式", tags: ["教育"] },
+    { name: "公共政策研究", desc: "用数据和田野改善社会", tags: ["公共"] },
+  ],
+  IE: [
+    { name: "数据科学家", desc: "用数据和模型支撑业务决策", tags: ["数据"] },
+    { name: "量化研究员", desc: "在金融市场里找规律", tags: ["金融"] },
+    { name: "商业分析 / Strategy", desc: "把模糊问题拆成可分析的子问题", tags: ["咨询"] },
+    { name: "技术型产品经理", desc: "懂技术也能定义业务", tags: ["产品"] },
+    { name: "AI 创业者", desc: "把模型变成可买单的产品", tags: ["创业"] },
+  ],
+  IC: [
+    { name: "数据分析师", desc: "稳定输出可信数据洞察", tags: ["数据"] },
+    { name: "审计 / 风险分析", desc: "用证据链发现异常", tags: ["金融"] },
+    { name: "生信 / 实验数据分析", desc: "实验科学的「幕后大脑」", tags: ["科研"] },
+    { name: "DBA / 数据治理", desc: "让数据干净、可信、可查", tags: ["Infra"] },
+  ],
+  AS: [
+    { name: "教育内容创作者", desc: "用故事和影像让知识好看", tags: ["教育"] },
+    { name: "艺术治疗师", desc: "用艺术作为疗愈媒介", tags: ["心理"] },
+    { name: "品牌 / 内容主理人", desc: "塑造一个被人喜爱的品牌", tags: ["品牌"] },
+    { name: "社区运营 / 主持人", desc: "把人聚起来，让对话发生", tags: ["社群"] },
+    { name: "纪录片 / 非虚构写作", desc: "记录真实世界里的人", tags: ["叙事"] },
+  ],
+  AE: [
+    { name: "创意总监 / ECD", desc: "为商业项目注入审美与方向", tags: ["创意"] },
+    { name: "品牌主理人 / DTC 创始人", desc: "审美 + 商业的复合型创业者", tags: ["创业"] },
+    { name: "导演 / 制片", desc: "把内容变成可被市场看见的作品", tags: ["影视"] },
+    { name: "产品设计负责人", desc: "用设计驱动产品增长", tags: ["产品"] },
+    { name: "市场 / 增长设计", desc: "让创意带来真实转化", tags: ["增长"] },
+  ],
+  AC: [
+    { name: "UI / 视觉设计师", desc: "在系统化的约束中做出美感", tags: ["设计"] },
+    { name: "排版 / 出版设计", desc: "让文字与图像各得其所", tags: ["编辑"] },
+    { name: "动效 / Motion", desc: "把规律和节奏运用到极致", tags: ["动效"] },
+    { name: "Design Ops / 设计系统", desc: "把设计变成可规模化的资产", tags: ["系统"] },
+  ],
+  SE: [
+    { name: "产品经理", desc: "理解用户 + 推动团队 + 拿结果", tags: ["产品"] },
+    { name: "HR / 组织发展", desc: "让组织和人都更健康", tags: ["人力"] },
+    { name: "公益 / 社会创业", desc: "用商业方法解决社会问题", tags: ["公益"] },
+    { name: "市场 / 公关", desc: "对外讲一个让人愿意相信的故事", tags: ["传播"] },
+    { name: "教育 / 培训机构创办", desc: "把教学变成一门可持续的事业", tags: ["教育"] },
+  ],
+  SC: [
+    { name: "项目经理 / PMO", desc: "让团队稳定地把事情做完", tags: ["项目"] },
+    { name: "教学 / 课程设计", desc: "把内容拆成可被学习的结构", tags: ["教育"] },
+    { name: "客户成功 / CSM", desc: "服务好客户，把续费做出来", tags: ["客户"] },
+    { name: "公务员 / 体制内", desc: "在规则中提供长期稳定服务", tags: ["公共"] },
+    { name: "医院 / 学校行政", desc: "让一线工作者更专注本职", tags: ["行政"] },
+  ],
+  EC: [
+    { name: "投行 / 咨询", desc: "用结构化方法做大额决策", tags: ["金融"] },
+    { name: "财务 / FP&A", desc: "用数字驱动公司经营", tags: ["财务"] },
+    { name: "运营 / BD", desc: "把流程和资源拼成增长", tags: ["运营"] },
+    { name: "法务 / 合规", desc: "在规则与商业之间做平衡", tags: ["法务"] },
+    { name: "风控 / 反欺诈", desc: "用规则和数据守护业务", tags: ["风控"] },
+  ],
+};
+
+// 题库：60 题（每维度 10 题），运行时随机乱序
+window.RIASEC_QUESTIONS = [
+  // R
+  { t: "R", q: "我喜欢动手拆装机器、组装家具或修理东西。" },
+  { t: "R", q: "比起读理论书，我更想直接做出一个能跑的东西。" },
+  { t: "R", q: "户外、工地、实验室比纯粹的写字楼更吸引我。" },
+  { t: "R", q: "我对硬件、机械、车辆、运动器材的构造很好奇。" },
+  { t: "R", q: "我相信「做出来」比「想出来」更有价值。" },
+  { t: "R", q: "看到别人组装乐高或建模型，我手会痒、想自己上。" },
+  { t: "R", q: "我享受运动、攀岩、骑行带来的身体掌控感。" },
+  { t: "R", q: "面对故障，我会先动手拆开看看，而不是先查资料。" },
+  { t: "R", q: "我希望工作产出是看得见、摸得着的实物或装置。" },
+  { t: "R", q: "我可以长时间在工坊、实验台前打磨一件东西。" },
+  // I
+  { t: "I", q: "看到一个奇怪的现象，我会忍不住想搞清楚原理。" },
+  { t: "I", q: "我会沉迷于解一道题或调一个 bug，忘记吃饭。" },
+  { t: "I", q: "我喜欢从大量数据中找规律和异常点。" },
+  { t: "I", q: "我喜欢读论文、做研究、提出新假设。" },
+  { t: "I", q: "我喜欢思考「为什么」，胜过执行「是什么」。" },
+  { t: "I", q: "看一部纪录片之后我会主动去查更多背景资料。" },
+  { t: "I", q: "我享受独立思考，不喜欢轻易被多数意见带走。" },
+  { t: "I", q: "我喜欢把复杂问题拆成可被验证的小问题。" },
+  { t: "I", q: "做实验、跑代码、看数据，比开会让我更有成就感。" },
+  { t: "I", q: "我希望未来从事的工作有持续学习与思考的空间。" },
+  // A
+  { t: "A", q: "我经常会冒出一些天马行空、不太实用的点子。" },
+  { t: "A", q: "我对色彩、字体、配乐这些细节比一般人敏感。" },
+  { t: "A", q: "我经常通过写作、绘画、视频来表达自己。" },
+  { t: "A", q: "我希望我的作品被人看见、被记住。" },
+  { t: "A", q: "我难以忍受千篇一律、毫无美感的设计。" },
+  { t: "A", q: "听到一段旋律或看到一幅画我会被强烈触动。" },
+  { t: "A", q: "我喜欢拍照、剪片、做歌单，记录自己的感受。" },
+  { t: "A", q: "我反感太多框架与规则，更想自由地创作。" },
+  { t: "A", q: "我相信「美感」是一种生产力，而不是装饰。" },
+  { t: "A", q: "我习惯把日常物品摆出自己的风格与节奏。" },
+  // S
+  { t: "S", q: "朋友遇到困扰时，会愿意来找我倾诉。" },
+  { t: "S", q: "我享受当老师、教练或导师的角色。" },
+  { t: "S", q: "看到别人因我而进步或被治愈，我会非常满足。" },
+  { t: "S", q: "我愿意花时间倾听别人的烦恼，并给出建议。" },
+  { t: "S", q: "团队氛围对我来说比待遇还重要。" },
+  { t: "S", q: "我擅长察觉别人没说出口的情绪。" },
+  { t: "S", q: "我会主动发起聚会、活动、社团组织。" },
+  { t: "S", q: "我希望我的工作能直接帮助具体的人。" },
+  { t: "S", q: "比起独自钻研，我更喜欢和一群人一起做事。" },
+  { t: "S", q: "我相信好的沟通可以解决大部分问题。" },
+  // E
+  { t: "E", q: "在小组里，我习惯主动跳出来组织和分配任务。" },
+  { t: "E", q: "面对没人做过的事，我倾向于先冲进去试一下。" },
+  { t: "E", q: "我对「如何把这件事变成生意」这类问题感兴趣。" },
+  { t: "E", q: "我享受谈判、说服别人接受我的方案。" },
+  { t: "E", q: "我希望未来能带团队，而不只是做一颗螺丝钉。" },
+  { t: "E", q: "我能在压力和高风险下仍然做出决断。" },
+  { t: "E", q: "我对资源、人脉、机会有比较敏锐的嗅觉。" },
+  { t: "E", q: "我喜欢竞争，被排名激励而不是被打击。" },
+  { t: "E", q: "我希望自己的影响力随时间不断扩大。" },
+  { t: "E", q: "我相信「先开枪，再瞄准」很多时候比完美主义有效。" },
+  // C
+  { t: "C", q: "我喜欢把文件、资料整理得井井有条。" },
+  { t: "C", q: "做计划时，我会列详细清单并按步骤推进。" },
+  { t: "C", q: "我能长时间专注地做精细、重复的核对工作。" },
+  { t: "C", q: "我喜欢制度清晰、流程明确的环境。" },
+  { t: "C", q: "我重视准确率和数字，胜过宏大的故事。" },
+  { t: "C", q: "我会用表格、看板、甘特图来管理自己的事务。" },
+  { t: "C", q: "我对错别字、错位的对齐、不一致的格式很敏感。" },
+  { t: "C", q: "我相信好的流程比偶发的灵感更可靠。" },
+  { t: "C", q: "我喜欢可被预测的节奏，而非频繁的临时变更。" },
+  { t: "C", q: "我会主动建立规则与模板，让事情可复制。" },
+];
+  </script>
+
+  <!-- ── 主应用 ── -->
+  <script type="text/babel">
+const { useState, useEffect, useMemo, useRef } = React;
+
+const TWEAK_DEFAULTS = { preset: "neon", shortMode: false };
+
+const PRESETS = {
+  neon:     { theme: "neon",     accent: "cyan" },
+  midnight: { theme: "midnight", accent: "lime" },
+  paper:    { theme: "paper",    accent: "magenta" },
+};
+
+const THEMES = {
+  neon: {
+    label: "Neon Lab",
+    bg: "#07070d", panel: "#0e0e18",
+    line: "rgba(255,255,255,0.08)", fg: "#f4f4ff",
+    mute: "rgba(244,244,255,0.55)", grid: "rgba(255,255,255,0.04)",
+  },
+  paper: {
+    label: "Soft Paper",
+    bg: "#e8e2d3", panel: "#f5efe2",
+    line: "rgba(20,18,30,0.16)", fg: "#1a1722",
+    mute: "rgba(26,23,34,0.62)", grid: "rgba(20,18,30,0.07)",
+  },
+  midnight: {
+    label: "Midnight",
+    bg: "#0b1020", panel: "#121a32",
+    line: "rgba(180,200,255,0.12)", fg: "#e9eeff",
+    mute: "rgba(220,228,255,0.55)", grid: "rgba(180,200,255,0.05)",
+  },
+};
+
+const ACCENTS = {
+  cyan:    { primary: "#00f0d0", secondary: "#9a7bff", glow: "0 0 30px rgba(0,240,208,.35)" },
+  magenta: { primary: "#ff3aa3", secondary: "#36e6ff", glow: "0 0 30px rgba(255,58,163,.35)" },
+  lime:    { primary: "#c4ff3d", secondary: "#ff7ad9", glow: "0 0 30px rgba(196,255,61,.35)" },
+};
+
+const TYPE_COLORS = {
+  R: "#36e6ff", I: "#9a7bff", A: "#ff3aa3",
+  S: "#ffb84a", E: "#ff5b3a", C: "#c4ff3d",
+};
+
+function useLocalState(defaults) {
+  const [s, setS] = useState(defaults);
+  const set = (key, value) => {
+    if (typeof key === "object") setS((p) => ({ ...p, ...key }));
+    else setS((p) => ({ ...p, [key]: value }));
+  };
+  return [s, set];
+}
+
+function App() {
+  const [t, setTweak] = useLocalState(TWEAK_DEFAULTS);
+  const [stage, setStage] = useState("welcome");
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [direction, setDirection] = useState(1);
+
+  const preset = PRESETS[t.preset] || PRESETS.neon;
+  const theme = THEMES[preset.theme] || THEMES.neon;
+  const accent = ACCENTS[preset.accent] || ACCENTS.cyan;
+
+  const allQuestions = window.RIASEC_QUESTIONS;
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+
+  const questions = useMemo(() => {
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    if (!t.shortMode) return shuffle(allQuestions);
+    const byType = { R: [], I: [], A: [], S: [], E: [], C: [] };
+    allQuestions.forEach((q) => byType[q.t].push(q));
+    const picked = [];
+    Object.values(byType).forEach((list) => {
+      shuffle(list).slice(0, 3).forEach((q) => picked.push(q));
+    });
+    return shuffle(picked);
+  }, [t.shortMode, shuffleSeed]);
+  const scores = useMemo(() => {
+    const sum = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    const cnt = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    questions.forEach((q, i) => {
+      const v = answers[i];
+      if (v != null) { sum[q.t] += v; cnt[q.t] += 1; }
+    });
+    const out = {};
+    Object.keys(sum).forEach((k) => {
+      out[k] = cnt[k] ? Math.round(((sum[k] / cnt[k] - 1) / 4) * 100) : 0;
+    });
+    return out;
+  }, [answers, questions]);
+
+  const answeredCount = Object.keys(answers).filter((k) => k < questions.length).length;
+  const progress = questions.length ? answeredCount / questions.length : 0;
+
+  const cssVars = {
+    "--bg": theme.bg, "--panel": theme.panel,
+    "--line": theme.line, "--fg": theme.fg,
+    "--mute": theme.mute, "--grid": theme.grid,
+    "--primary": accent.primary, "--secondary": accent.secondary,
+    "--glow": accent.glow,
+    "--c-r": TYPE_COLORS.R, "--c-i": TYPE_COLORS.I,
+    "--c-a": TYPE_COLORS.A, "--c-s": TYPE_COLORS.S,
+    "--c-e": TYPE_COLORS.E, "--c-c": TYPE_COLORS.C,
+  };
+
+  const onAnswer = (val) => {
+    setAnswers((a) => ({ ...a, [idx]: val }));
+    setTimeout(() => {
+      if (idx < questions.length - 1) {
+        setDirection(1); setIdx((i) => i + 1);
+      } else {
+        setStage("result");
+      }
+    }, 240);
+  };
+
+  const onPrev = () => {
+    if (idx > 0) { setDirection(-1); setIdx((i) => i - 1); }
+  };
+
+  const onNext = () => {
+    if (idx < questions.length - 1 && answers[idx] != null) {
+      setDirection(1); setIdx((i) => i + 1);
+    } else if (idx === questions.length - 1 && answers[idx] != null) {
+      setStage("result");
+    }
+  };
+
+  const reset = () => {
+    setAnswers({}); setIdx(0); setStage("welcome");
+    setShuffleSeed((s) => s + 1);
+  };
+
+  useEffect(() => {
+    if (stage !== "quiz") return;
+    const fn = (e) => {
+      if (e.key >= "1" && e.key <= "5") onAnswer(parseInt(e.key));
+      else if (e.key === "ArrowLeft") onPrev();
+      else if (e.key === "ArrowRight") onNext();
+    };
+    window.addEventListener("keydown", fn);
+    return () => window.removeEventListener("keydown", fn);
+  }, [stage, idx, answers]);
+
+  return (
+    <div className={`app theme-${preset.theme}`} style={cssVars}>
+      <BgGrid />
+      <TopBar stage={stage} progress={progress} answered={answeredCount} total={questions.length} onLogo={reset} />
+      <main className="stage">
+        {stage === "welcome" && (
+          <Welcome
+            onStart={() => setStage("quiz")}
+            short={t.shortMode}
+            questionCount={questions.length}
+            preset={t.preset}
+            onPreset={(v) => setTweak("preset", v)}
+            onShortMode={(v) => { setTweak("shortMode", v); setAnswers({}); setIdx(0); setShuffleSeed((s) => s + 1); }}
+          />
+        )}
+        {stage === "quiz" && (
+          <Quiz
+            questions={questions}
+            idx={idx}
+            answers={answers}
+            direction={direction}
+            onAnswer={onAnswer}
+            onPrev={onPrev}
+            onNext={onNext}
+            onJump={(i) => { setDirection(i > idx ? 1 : -1); setIdx(i); }}
+          />
+        )}
+        {stage === "result" && <Result scores={scores} onReset={reset} />}
+      </main>
+    </div>
+  );
+}
+
+function BgGrid() {
+  return <div className="bg-grid" aria-hidden="true" />;
+}
+
+function TopBar({ stage, progress, answered, total, onLogo }) {
+  return (
+    <header className="topbar">
+      <div className="brand" onClick={onLogo} role="button">
+        <div className="logo-mark">
+          <svg viewBox="0 0 32 32" width="22" height="22">
+            <polygon points="16,2 29,9 29,23 16,30 3,23 3,9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <polygon points="16,8 24,12 24,20 16,24 8,20 8,12" fill="currentColor" opacity="0.85" />
+          </svg>
+        </div>
+        <div className="brand-text">
+          <div className="brand-name">HOLLAND<span>·</span>LAB</div>
+          <div className="brand-sub">RIASEC 职业兴趣测评 / v2.6</div>
+        </div>
+      </div>
+      <div className="topbar-meta">
+        {stage === "quiz" && (
+          <>
+            <div className="meta-chip mono">
+              <span className="meta-k">PROG</span>
+              <span className="meta-v">{Math.round(progress * 100).toString().padStart(2, "0")}%</span>
+            </div>
+            <div className="meta-chip mono">
+              <span className="meta-k">Q</span>
+              <span className="meta-v">{String(answered).padStart(2, "0")}/{String(total).padStart(2, "0")}</span>
+            </div>
+          </>
+        )}
+        <div className="meta-chip mono pulse">
+          <span className="dot" />LIVE
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Welcome({ onStart, short, questionCount, preset, onPreset, onShortMode }) {
+  const presetOpts = [
+    { v: "neon",     label: "Neon Lab",   bg: "linear-gradient(135deg,#07070d 0%,#0e0e18 100%)", accent: "#00f0d0" },
+    { v: "midnight", label: "Midnight",   bg: "linear-gradient(135deg,#0b1020 0%,#121a32 100%)", accent: "#c4ff3d" },
+    { v: "paper",    label: "Soft Paper", bg: "linear-gradient(135deg,#e8e2d3 0%,#f5efe2 100%)", accent: "#ff3aa3" },
+  ];
+  return (
+    <section className="welcome">
+      <div className="welcome-grid">
+        <div className="welcome-left">
+          <div className="kicker mono">
+            <span className="kicker-line" />
+            FOR&nbsp;COLLEGE&nbsp;STUDENTS&nbsp;·&nbsp;2026
+          </div>
+          <h1 className="hero">
+            <span className="hero-line">在毕业之前</span>
+            <span className="hero-line hero-accent">先看清自己</span>
+            <span className="hero-line hero-mute">想成为谁。</span>
+          </h1>
+          <p className="lede">
+            霍兰德职业兴趣测试 (RIASEC) 是全球高校最常用的职业自我探索工具之一。
+            <br />通过 {questionCount} 道情境题，绘制属于你的六维人格雷达，匹配适合的职业方向。
+          </p>
+          <div className="hero-cta">
+            <button className="btn btn-primary" onClick={onStart}>
+              <span>开始测评</span>
+              <span className="btn-arrow">↗</span>
+            </button>
+            <div className="cta-meta mono">
+              <span className="dot dot-pulse" />
+              约 {short ? "5" : "15"} 分钟 · 无需注册 · 数据不上传
+            </div>
+          </div>
+
+          <div className="setup-card">
+            <div className="setup-row">
+              <div className="setup-lbl mono">题量</div>
+              <div className="seg">
+                <button className={`seg-btn ${!short ? "on" : ""}`} onClick={() => onShortMode(false)}>
+                  <span className="seg-num mono">60</span>
+                  <span className="seg-sub">完整版 · 15 min</span>
+                </button>
+                <button className={`seg-btn ${short ? "on" : ""}`} onClick={() => onShortMode(true)}>
+                  <span className="seg-num mono">18</span>
+                  <span className="seg-sub">精简版 · 5 min</span>
+                </button>
+              </div>
+            </div>
+            <div className="setup-row">
+              <div className="setup-lbl mono">主题</div>
+              <div className="seg">
+                {presetOpts.map((o) => (
+                  <button
+                    key={o.v}
+                    className={`seg-btn ${preset === o.v ? "on" : ""}`}
+                    onClick={() => onPreset(o.v)}
+                    style={{ "--ac": o.accent }}
+                  >
+                    <span className="theme-swatch" style={{ background: o.bg, boxShadow: `inset 0 0 0 2px ${o.accent}` }} />
+                    <span className="seg-sub">{o.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-stats">
+            <div className="stat">
+              <div className="stat-num">6</div>
+              <div className="stat-lbl">人格维度<br />R·I·A·S·E·C</div>
+            </div>
+            <div className="stat">
+              <div className="stat-num">{questionCount}</div>
+              <div className="stat-lbl">情境题<br />来自学业 / 实习场景</div>
+            </div>
+            <div className="stat">
+              <div className="stat-num">36+</div>
+              <div className="stat-lbl">职业匹配<br />覆盖新兴行业</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="welcome-right">
+          <TypeRing />
+          <div className="ring-caption">
+            <div className="rc-title mono">THE&nbsp;HEXAGON</div>
+            <p>霍兰德把所有人的兴趣压缩进六个维度。相邻维度气质相近，对角维度最为对立。你的人生方向，常常落在两到三个相邻字母组成的"代码"里。</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="type-list">
+        {Object.values(window.RIASEC_TYPES).map((tp) => (
+          <div className="type-mini" key={tp.code} style={{ "--c": tp.color }}>
+            <div className="type-mini-code mono">{tp.code}</div>
+            <div className="type-mini-name">{tp.name}</div>
+            <div className="type-mini-tag">{tp.tagline}</div>
+          </div>
+        ))}
+      </div>
+
+      <footer className="welcome-foot mono">
+        <span>© HOLLAND·LAB 2026</span>
+        <span>BASED&nbsp;ON&nbsp;HOLLAND&nbsp;OCCUPATIONAL&nbsp;THEMES</span>
+        <span>↑↓&nbsp;键盘可控制</span>
+      </footer>
+    </section>
+  );
+}
+
+function TypeRing() {
+  const codes = ["R", "I", "A", "S", "E", "C"];
+  const r = 140, cx = 180, cy = 180;
+  return (
+    <div className="type-ring">
+      <svg viewBox="0 0 360 360" width="100%" height="100%">
+        <defs>
+          <radialGradient id="ringGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.25" />
+            <stop offset="60%" stopColor="var(--primary)" stopOpacity="0.04" />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={r + 30} fill="url(#ringGlow)" />
+        {[1, 0.75, 0.5, 0.25].map((s, i) => {
+          const pts = codes.map((_, j) => {
+            const a = (Math.PI * 2 * j) / 6 - Math.PI / 2;
+            return `${cx + Math.cos(a) * r * s},${cy + Math.sin(a) * r * s}`;
+          }).join(" ");
+          return <polygon key={i} points={pts} fill="none" stroke="var(--line)" strokeWidth="1" />;
+        })}
+        {codes.map((_, j) => {
+          const a = (Math.PI * 2 * j) / 6 - Math.PI / 2;
+          return <line key={j} x1={cx} y1={cy} x2={cx + Math.cos(a) * r} y2={cy + Math.sin(a) * r} stroke="var(--line)" strokeWidth="1" />;
+        })}
+        {codes.map((c, j) => {
+          const a = (Math.PI * 2 * j) / 6 - Math.PI / 2;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          const fill = `var(--c-${c.toLowerCase()})`;
+          return (
+            <g key={c} className="ring-node" style={{ "--i": j }}>
+              <circle cx={x} cy={y} r="22" fill="var(--bg)" stroke={fill} strokeWidth="1.5" />
+              <text x={x} y={y + 5} textAnchor="middle" fontSize="16" fontWeight="700" fill={fill} fontFamily="ui-monospace, monospace">{c}</text>
+            </g>
+          );
+        })}
+        <circle cx={cx} cy={cy} r="6" fill="var(--primary)" />
+        <circle cx={cx} cy={cy} r="14" fill="none" stroke="var(--primary)" strokeWidth="1" opacity="0.5" />
+      </svg>
+    </div>
+  );
+}
+
+function Quiz({ questions, idx, answers, direction, onAnswer, onPrev, onNext, onJump }) {
+  const q = questions[idx];
+  const v = answers[idx];
+  const total = questions.length;
+  return (
+    <section className="quiz">
+      <div className="quiz-rail">
+        <div className="rail-num mono">
+          <span className="big">{String(idx + 1).padStart(2, "0")}</span>
+          <span className="slash">/</span>
+          <span className="tot">{String(total).padStart(2, "0")}</span>
+        </div>
+        <div className="rail-dots">
+          {questions.map((qq, i) => (
+            <button
+              key={i}
+              className={`dot-btn ${i === idx ? "active" : ""} ${answers[i] != null ? "done" : ""}`}
+              onClick={() => onJump(i)}
+              style={{ "--c": `var(--c-${qq.t.toLowerCase()})` }}
+              aria-label={`跳转到第 ${i + 1} 题`}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="quiz-main">
+        <div className="quiz-head">
+          <div className="qcode mono" style={{ "--c": `var(--c-${q.t.toLowerCase()})` }}>
+            <span className="qcode-letter">{q.t}</span>
+            <span className="qcode-name">{window.RIASEC_TYPES[q.t].nameEn.toUpperCase()}</span>
+            <span className="qcode-sep">/</span>
+            <span className="qcode-num">Q{String(idx + 1).padStart(2, "0")}</span>
+          </div>
+          <div className="qhint mono">请凭直觉选择，没有标准答案</div>
+        </div>
+
+        <div className={`q-card-wrap dir-${direction > 0 ? "next" : "prev"}`} key={idx}>
+          <div className="q-card">
+            <div className="q-watermark mono" style={{ color: `var(--c-${q.t.toLowerCase()})` }}>{q.t}</div>
+            <div className="q-text">{q.q}</div>
+          </div>
+        </div>
+
+        <div className="likert">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              className={`lk ${v === n ? "lk-on" : ""}`}
+              onClick={() => onAnswer(n)}
+              style={{ "--c": `var(--c-${q.t.toLowerCase()})` }}
+            >
+              <span className="lk-num mono">{n}</span>
+              <span className="lk-bar"><span className="lk-fill" style={{ width: `${(n / 5) * 100}%` }} /></span>
+              <span className="lk-lbl">{["完全不符合", "不太符合", "一般", "比较符合", "非常符合"][n - 1]}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="quiz-foot">
+          <button className="btn btn-ghost" onClick={onPrev} disabled={idx === 0}>← 上一题</button>
+          <div className="kbd-hint mono">
+            <span className="kbd">1</span><span className="kbd">2</span><span className="kbd">3</span><span className="kbd">4</span><span className="kbd">5</span>
+            键盘也可作答
+          </div>
+          <button className="btn btn-ghost" onClick={onNext} disabled={v == null}>
+            {idx === total - 1 ? "查看结果 →" : "下一题 →"}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function getComboCareers(top3) {
+  const pairs = [
+    [top3[0], top3[1], 3],
+    [top3[0], top3[2], 2],
+    [top3[1], top3[2], 1],
+  ];
+  const map = window.RIASEC_PAIR_CAREERS || {};
+  const order = "RIASEC";
+  const seen = new Map();
+  pairs.forEach(([a, b, w]) => {
+    const key = [a, b].sort((x, y) => order.indexOf(x) - order.indexOf(y)).join("");
+    const list = map[key] || [];
+    list.forEach((c, i) => {
+      const score = (seen.get(c.name)?.score || 0) + w + (list.length - i) * 0.1;
+      seen.set(c.name, { ...c, score, pair: key });
+    });
+  });
+  return [...seen.values()].sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
+function Result({ scores, onReset }) {
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const top3 = sorted.slice(0, 3).map(([k]) => k);
+  const code = top3.join("");
+  const comboCareers = getComboCareers(top3);
+  const reportRef = useRef(null);
+  const [exporting, setExporting] = useState(false);
+
+  const exportReport = async () => {
+    if (!reportRef.current || exporting) return;
+    const lib = window.htmlToImage;
+    if (!lib) { alert("截图库未加载，请刷新后重试"); return; }
+    setExporting(true);
+    const node = reportRef.current;
+    node.classList.add("exporting");
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try {
+      const bg = getComputedStyle(document.body).backgroundColor || "#07070d";
+      const dataUrl = await lib.toPng(node, {
+        backgroundColor: bg,
+        pixelRatio: Math.min(2, window.devicePixelRatio || 1.5),
+        cacheBust: true,
+        filter: (el) => {
+          if (!el || !el.tagName) return true;
+          const tag = el.tagName.toLowerCase();
+          if (tag === "link" || tag === "script") return false;
+          return true;
+        },
+      });
+      const link = document.createElement("a");
+      link.download = `Holland-Report-${code}-${new Date().toISOString().slice(0, 10)}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (e) {
+      console.error("导出截图失败:", e);
+      alert("截图生成失败：" + (e && e.message ? e.message : "未知错误"));
+    } finally {
+      node.classList.remove("exporting");
+      setExporting(false);
+    }
+  };
+
+  return (
+    <section className="result" ref={reportRef}>
+      <div className="result-hero">
+        <div className="rh-left">
+          <div className="kicker mono">
+            <span className="kicker-line" />
+            YOUR&nbsp;RESULT&nbsp;·&nbsp;{new Date().toISOString().slice(0, 10)}
+          </div>
+          <h2 className="result-code">
+            <span className="rc-label mono">霍兰德代码</span>
+            <span className="rc-letters">
+              {top3.map((k) => (
+                <span key={k} className="rc-letter" style={{ color: `var(--c-${k.toLowerCase()})` }}>{k}</span>
+              ))}
+            </span>
+          </h2>
+          <p className="result-tagline">
+            {top3.map((k) => window.RIASEC_TYPES[k].tagline.split(" / ")[0]).join(" · ")}
+          </p>
+          <p className="result-desc">
+            你的兴趣分布在{" "}
+            <b style={{ color: `var(--c-${top3[0].toLowerCase()})` }}>{window.RIASEC_TYPES[top3[0]].name}</b>、
+            <b style={{ color: `var(--c-${top3[1].toLowerCase()})` }}>{window.RIASEC_TYPES[top3[1]].name}</b>、
+            <b style={{ color: `var(--c-${top3[2].toLowerCase()})` }}>{window.RIASEC_TYPES[top3[2]].name}</b> 三个维度。
+            这意味着你最容易在 <b>"{code}"</b> 类型的工作场景中获得心流体验。
+          </p>
+          <div className="result-actions">
+            <button className="btn btn-primary" onClick={exportReport} disabled={exporting}>
+              <span>{exporting ? "生成中…" : "生成报告截图"}</span>
+              <span className="btn-arrow">↓</span>
+            </button>
+            <button className="btn btn-ghost" onClick={onReset}>重新测试</button>
+          </div>
+        </div>
+
+        <div className="rh-right">
+          <RadarChart scores={scores} />
+        </div>
+      </div>
+
+      <div className="bars-card">
+        <div className="card-head">
+          <div className="card-title">六维分数</div>
+          <div className="card-sub mono">RIASEC&nbsp;BREAKDOWN</div>
+        </div>
+        <div className="bars">
+          {sorted.map(([k, v], i) => {
+            const tp = window.RIASEC_TYPES[k];
+            return (
+              <div className="bar-row" key={k}>
+                <div className="bar-rank mono">#{i + 1}</div>
+                <div className="bar-code mono" style={{ color: `var(--c-${k.toLowerCase()})` }}>{k}</div>
+                <div className="bar-name">
+                  <div className="bar-name-cn">{tp.name}</div>
+                  <div className="bar-name-en mono">{tp.nameEn}</div>
+                </div>
+                <div className="bar-track">
+                  <div
+                    className="bar-fill"
+                    style={{
+                      width: `${v}%`,
+                      background: `linear-gradient(90deg, var(--c-${k.toLowerCase()}), var(--c-${k.toLowerCase()}) 60%, transparent)`,
+                      boxShadow: `0 0 24px var(--c-${k.toLowerCase()})`,
+                      "--delay": `${i * 80}ms`,
+                    }}
+                  />
+                </div>
+                <div className="bar-val mono">{v}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="combo-card">
+        <div className="card-head">
+          <div className="card-title">
+            <span className="combo-code-inline mono">
+              {top3.map((k) => (
+                <span key={k} style={{ color: `var(--c-${k.toLowerCase()})` }}>{k}</span>
+              ))}
+            </span>
+            &nbsp;组合推荐岗位
+          </div>
+          <div className="card-sub mono">COMBINED&nbsp;CAREER&nbsp;MATCH&nbsp;·&nbsp;{comboCareers.length}&nbsp;ITEMS</div>
+        </div>
+        <p className="combo-intro">
+          下面是同时匹配你 Top 3 维度的岗位 —— 它们通常需要 <b>{top3.join(" + ")}</b> 三种气质的组合，比单一维度对应的职业更适合你。
+        </p>
+        <div className="combo-grid">
+          {comboCareers.map((c, i) => (
+            <div className="combo-item" key={c.name} style={{ "--delay": `${i * 60}ms` }}>
+              <div className="ci-head">
+                <span className="ci-num mono">{String(i + 1).padStart(2, "0")}</span>
+                <span className="ci-pair mono">
+                  {c.pair.split("").map((p) => (
+                    <span key={p} style={{ color: `var(--c-${p.toLowerCase()})` }}>{p}</span>
+                  ))}
+                </span>
+              </div>
+              <div className="ci-name">{c.name}</div>
+              <div className="ci-desc">{c.desc}</div>
+              <div className="ci-tags">
+                {c.tags.map((tag) => <span key={tag} className="ci-tag">{tag}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="cards-row">
+        {top3.map((k, i) => {
+          const tp = window.RIASEC_TYPES[k];
+          return (
+            <div className="type-card" key={k} style={{ "--c": `var(--c-${k.toLowerCase()})` }}>
+              <div className="tc-head">
+                <div className="tc-rank mono">TOP&nbsp;{i + 1}</div>
+                <div className="tc-code mono">{k}</div>
+              </div>
+              <div className="tc-name">{tp.name}</div>
+              <div className="tc-tagline mono">{tp.tagline}</div>
+              <p className="tc-desc">{tp.desc}</p>
+              <div className="tc-traits">
+                {tp.traits.map((tr) => <span key={tr} className="trait">{tr}</span>)}
+              </div>
+              <div className="tc-careers">
+                <div className="tc-careers-h mono">推荐方向</div>
+                <ul>
+                  {tp.careers.map((career) => <li key={career}>{career}</li>)}
+                </ul>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="advice-card">
+        <div className="card-head">
+          <div className="card-title">下一步建议</div>
+          <div className="card-sub mono">NEXT&nbsp;STEPS</div>
+        </div>
+        <div className="advice-grid">
+          <div className="advice-item">
+            <div className="ai-num mono">01</div>
+            <div className="ai-title">先验证，再相信</div>
+            <div className="ai-desc">本结果不是终点。挑选 1–2 个 <b>{window.RIASEC_TYPES[top3[0]].name}</b> 方向，找一份实习或 side project，去现场感受一周。</div>
+          </div>
+          <div className="advice-item">
+            <div className="ai-num mono">02</div>
+            <div className="ai-title">关注代码组合</div>
+            <div className="ai-desc"><b>{code}</b> 这三个字母经常成对出现的职业，比单独一个更值得研究。例如 IA、SE、RC 都是经典组合。</div>
+          </div>
+          <div className="advice-item">
+            <div className="ai-num mono">03</div>
+            <div className="ai-title">补足最低维度</div>
+            <div className="ai-desc">最低的是 <b>{sorted[5][0]}</b>。不必勉强自己变成那种人，但可以找一个该维度强的搭档作为伙伴。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function RadarChart({ scores }) {
+  const codes = ["R", "I", "A", "S", "E", "C"];
+  const cx = 200, cy = 200, R = 150;
+  const angle = (i) => (Math.PI * 2 * i) / 6 - Math.PI / 2;
+  const point = (i, v) => {
+    const a = angle(i);
+    const r = (v / 100) * R;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  const pts = codes.map((c, i) => point(i, scores[c] || 0));
+  const polyStr = pts.map((p) => p.join(",")).join(" ");
+
+  return (
+    <div className="radar">
+      <svg viewBox="0 0 400 400" width="100%" height="100%">
+        <defs>
+          <radialGradient id="radarFill" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.08" />
+          </radialGradient>
+          <radialGradient id="radarBgGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.15" />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={R + 36} fill="url(#radarBgGlow)" />
+        {[1, 0.75, 0.5, 0.25].map((s, i) => {
+          const pp = codes.map((_, j) => {
+            const a = angle(j);
+            return `${cx + Math.cos(a) * R * s},${cy + Math.sin(a) * R * s}`;
+          }).join(" ");
+          return <polygon key={i} points={pp} fill="none" stroke="var(--line)" strokeWidth="1" />;
+        })}
+        {codes.map((_, j) => {
+          const a = angle(j);
+          return <line key={j} x1={cx} y1={cy} x2={cx + Math.cos(a) * R} y2={cy + Math.sin(a) * R} stroke="var(--line)" strokeWidth="1" />;
+        })}
+        <polygon
+          className="radar-poly"
+          points={polyStr}
+          fill="url(#radarFill)"
+          stroke="var(--primary)"
+          strokeWidth="2"
+          style={{ filter: "drop-shadow(0 0 12px var(--primary))" }}
+        />
+        {pts.map(([x, y], i) => (
+          <g key={i} className="radar-pt" style={{ "--i": i }}>
+            <circle cx={x} cy={y} r="6" fill="var(--bg)" stroke={`var(--c-${codes[i].toLowerCase()})`} strokeWidth="2" />
+            <circle cx={x} cy={y} r="2.5" fill={`var(--c-${codes[i].toLowerCase()})`} />
+          </g>
+        ))}
+        {codes.map((c, i) => {
+          const a = angle(i);
+          const lx = cx + Math.cos(a) * (R + 28);
+          const ly = cy + Math.sin(a) * (R + 28);
+          const v = scores[c] || 0;
+          return (
+            <g key={c}>
+              <text x={lx} y={ly - 4} textAnchor="middle" fontSize="20" fontWeight="700"
+                fill={`var(--c-${c.toLowerCase()})`} fontFamily="ui-monospace, monospace">{c}</text>
+              <text x={lx} y={ly + 14} textAnchor="middle" fontSize="11"
+                fill="var(--mute)" fontFamily="ui-monospace, monospace">{v}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
